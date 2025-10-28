@@ -1,0 +1,187 @@
+body {
+  background-color: #f0f2f5;
+  font-family: sans-serif;
+  margin: 0;
+  padding: 40px 20px;
+}
+
+.App {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+}
+
+.form-container {
+  background-color: white;
+  padding: 40px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 600px;
+}
+
+h1,
+h2 {
+  text-align: center;
+  color: #1c1e21;
+  margin-top: 0;
+  margin-bottom: 30px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #606770;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dddfe2;
+  border-radius: 6px;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: #1877f2;
+  outline: none;
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 14px;
+  background-color: #1877f2;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.submit-btn:hover {
+  background-color: #166fe5;
+}
+
+.message {
+  text-align: center;
+  margin-top: 15px;
+  font-weight: bold;
+  padding: 10px;
+  border-radius: 6px;
+}
+
+.message:empty {
+  display: none;
+}
+
+.cancel-btn {
+  width: 100%;
+  padding: 12px;
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.vacancy-list-container {
+  background-color: white;
+  padding: 40px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 800px;
+}
+
+.vacancy-item-admin {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  border-bottom: 1px solid #eee;
+  padding: 15px 0;
+}
+
+.vacancy-item-admin:last-child {
+  border-bottom: none;
+}
+
+.vacancy-item-admin img {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.vacancy-info-admin {
+  flex-grow: 1;
+  /* This makes the info take up available space */
+}
+
+.vacancy-info-admin h3 {
+  margin: 0 0 5px 0;
+  font-size: 1.1rem;
+}
+
+.vacancy-info-admin p {
+  margin: 0;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.vacancy-actions-admin {
+  display: flex;
+  gap: 10px;
+}
+
+.vacancy-actions-admin button {
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  background-color: #f8f9fa;
+  cursor: pointer;
+  border-radius: 4px;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+
+.vacancy-actions-admin button:first-of-type {
+  border-color: #007bff;
+  color: #007bff;
+}
+
+.vacancy-actions-admin button:first-of-type:hover {
+  background-color: #007bff;
+  color: white;
+}
+
+.vacancy-actions-admin button:last-of-type {
+  border-color: #dc3545;
+  color: #dc3545;
+}
+
+.vacancy-actions-admin button:last-of-type:hover {
+  background-color: #dc3545;
+  color: white;
+}
+
+/* Add these styles to the END of your App.css file */
+.settings-container {
+  background-color: white;
+  padding: 40px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 600px;
+}
