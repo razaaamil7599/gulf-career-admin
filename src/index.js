@@ -1,3 +1,4 @@
+// src/index.js (FINAL CORRECTED CODE)
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';

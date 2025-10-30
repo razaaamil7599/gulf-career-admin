@@ -1,63 +1,48 @@
+// src/components/VacancyReader.js (FINAL, CORRECTED CODE)
 import React, { useState } from 'react';
-import './VacancyReader.css'; // Styling ke liye ek nayi CSS file (optional)
 
 function VacancyReader() {
-    // Form ke saare data ko manage karne ke liye state
-    const [vacancyData, setVacancyData] = useState({
-        title: '',
-        company: '',
-        country: '',
-        salary: '',
-        requirements: '',
-        description: '',
-        contactNumber: '', // WhatsApp number ke liye
-        imageUrl: ''
-    });
-
-    // AI data extraction ke loading status ke liye
+    const [vacancyData, setVacancyData] = useState({ title: '', company: '', country: '', salary: '', requirements: '', description: '', contactNumber: '', imageUrl: '' });
     const [isExtracting, setIsExtracting] = useState(false);
-    // Form submit hone ke loading status ke liye
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    // Image upload hone par AI ko call karne wala function
+    // NAYA VERCEL BACKEND URL
+    const VERCEL_BACKEND_URL = 'https://gulf-career-backend.vercel.app';
+
     const handleImageForAI = async (event) => {
         const file = event.target.files[0];
         if (!file) return;
-
-        setIsExtracting(true); // AI ka loading shuru
+        setIsExtracting(true);
+        setVacancyData({ title: '', company: '', country: '', salary: '', requirements: '', description: '', contactNumber: '', imageUrl: '' });
 
         try {
             // Step 1: Image ko Cloudinary par upload karna
             const formData = new FormData();
             formData.append('file', file);
-            formData.append('upload_preset', 'YOUR_CLOUDINARY_UPLOAD_PRESET'); // <-- YAHAN APNA UPLOAD PRESET DAALEIN
+            formData.append('upload_preset', 'ml_default');
 
-            const cloudinaryRes = await fetch(`https://api.cloudinary.com/v1_1/YOUR_CLOUD_NAME/image/upload`, { // <-- YAHAN APNA CLOUD NAME DAALEIN
+            const cloudinaryRes = await fetch(`https://api.cloudinary.com/v1_1/drwl4mywd/image/upload`, {
                 method: 'POST',
                 body: formData
             });
 
-            if (!cloudinaryRes.ok) {
-                throw new Error('Cloudinary par image upload nahi ho paayi.');
-            }
+            if (!cloudinaryRes.ok) throw new Error('Cloudinary par image upload nahi ho paayi.');
 
             const cloudinaryData = await cloudinaryRes.json();
             const imageUrl = cloudinaryData.secure_url;
 
-            // Step 2: AI endpoint ko call karna
-            const aiRes = await fetch('https://gulf-career-backend-1.onrender.com/api/ai/extract-job-data', {
+            // Step 2: Image URL ko AI ke paas bhejna (Vercel server par)
+            const aiRes = await fetch(`${VERCEL_BACKEND_URL}/api/ai/extract-job-data`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ imageUrl: imageUrl })
             });
 
-            if (!aiRes.ok) {
-                throw new Error('AI server se data extract nahi ho paaya.');
-            }
+            if (!aiRes.ok) throw new Error('AI data extract nahi kar paaya.');
 
             const extractedData = await aiRes.json();
 
-            // Step 3: Form fields ko AI se mile data se bharna
+            // Step 3: AI se mile data se form bharna
             setVacancyData(prevData => ({
                 ...prevData,
                 title: extractedData.title || '',
@@ -66,43 +51,35 @@ function VacancyReader() {
                 country: extractedData.country || '',
                 requirements: extractedData.requirements || '',
                 description: extractedData.description || '',
-                imageUrl: imageUrl // Image URL ko bhi save kar lein
+                imageUrl: imageUrl
             }));
 
         } catch (error) {
             console.error("Error during AI data extraction:", error);
-            alert("AI data extract nahi kar paaya. Kripya form manually bharein.");
+            alert(`Error: ${error.message}. Kripya manually bharein.`);
         } finally {
-            setIsExtracting(false); // AI ka loading khatm
+            setIsExtracting(false);
         }
     };
 
-    // Form mein manually type karne par state update karna
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setVacancyData(prevData => ({
-            ...prevData,
-            [name]: value
-        }));
-    };
-
-    // Form submit karne par data backend ko bhejna
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!vacancyData.title || !vacancyData.country || !vacancyData.contactNumber) {
+            alert("Job Title, Country, and Contact Number zaroori hain.");
+            return;
+        }
         setIsSubmitting(true);
         try {
-            const response = await fetch('https://gulf-career-backend-1.onrender.com/api/vacancies', {
+            // Form data ko Vercel server par bhejna
+            const response = await fetch(`${VERCEL_BACKEND_URL}/api/vacancies`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(vacancyData)
             });
 
-            if (!response.ok) {
-                throw new Error('Vacancy create karne mein problem aayi.');
-            }
+            if (!response.ok) throw new Error('Vacancy create karne mein problem aayi.');
 
             alert('Vacancy successfully create ho gayi!');
-            // Form ko reset karna
             setVacancyData({ title: '', company: '', country: '', salary: '', requirements: '', description: '', contactNumber: '', imageUrl: '' });
 
         } catch (error) {
@@ -113,51 +90,39 @@ function VacancyReader() {
         }
     };
 
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setVacancyData(prevData => ({ ...prevData, [name]: value }));
+    };
 
     return (
-        <div className="vacancy-reader-container">
+        <div className="vacancy-reader-container" style={{ padding: '20px', maxWidth: '700px', margin: 'auto' }}>
             <h1>Create New Vacancy with AI</h1>
             <p>Upload a job advertisement image, and the AI will try to fill the form for you.</p>
 
-            <div className="image-upload-section">
+            <div className="image-upload-section" style={{ marginBottom: '20px' }}>
                 <label htmlFor="image-upload">Upload Job Image</label>
-                <input
-                    type="file"
-                    id="image-upload"
-                    accept="image/png, image/jpeg"
-                    onChange={handleImageForAI}
-                    disabled={isExtracting}
-                />
+                <input type="file" id="image-upload" accept="image/png, image/jpeg" onChange={handleImageForAI} disabled={isExtracting} />
                 {isExtracting && <p className="loading-message">🤖 AI is reading the image... Please wait.</p>}
             </div>
 
-            <form onSubmit={handleSubmit} className="vacancy-form">
+            <form onSubmit={handleSubmit} className="vacancy-form" style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
                 <label>Job Title</label>
-                <input type="text" name="title" value={vacancyData.title} onChange={handleChange} placeholder="e.g., Senior Software Engineer" required />
-
+                <input type="text" name="title" value={vacancyData.title} onChange={handleChange} required />
                 <label>Company Name (Optional)</label>
-                <input type="text" name="company" value={vacancyData.company} onChange={handleChange} placeholder="e.g., Google" />
-
+                <input type="text" name="company" value={vacancyData.company} onChange={handleChange} />
                 <label>Country</label>
-                <input type="text" name="country" value={vacancyData.country} onChange={handleChange} placeholder="e.g., UAE" required />
-
+                <input type="text" name="country" value={vacancyData.country} onChange={handleChange} required />
                 <label>Salary</label>
-                <input type="text" name="salary" value={vacancyData.salary} onChange={handleChange} placeholder="e.g., AED 5000-7000" />
-
+                <input type="text" name="salary" value={vacancyData.salary} onChange={handleChange} />
                 <label>Contact Number (for WhatsApp)</label>
-                <input type="text" name="contactNumber" value={vacancyData.contactNumber} onChange={handleChange} placeholder="e.g., 91xxxxxxxxxx" required />
-
+                <input type="text" name="contactNumber" value={vacancyData.contactNumber} onChange={handleChange} required />
                 <label>Job Description</label>
-                <textarea name="description" value={vacancyData.description} onChange={handleChange} rows="4" placeholder="Brief summary of the job..."></textarea>
-
+                <textarea name="description" value={vacancyData.description} onChange={handleChange} rows="4"></textarea>
                 <label>Requirements</label>
-                <textarea name="requirements" value={vacancyData.requirements} onChange={handleChange} rows="6" placeholder="Skills and qualifications required..."></textarea>
-
+                <textarea name="requirements" value={vacancyData.requirements} onChange={handleChange} rows="6"></textarea>
                 <input type="hidden" name="imageUrl" value={vacancyData.imageUrl} />
-
-                <button type="submit" disabled={isSubmitting || isExtracting}>
-                    {isSubmitting ? 'Creating...' : 'Create Vacancy'}
-                </button>
+                <button type="submit" disabled={isSubmitting || isExtracting} style={{ padding: '10px', cursor: 'pointer' }}>{isSubmitting ? 'Creating...' : 'Create Vacancy'}</button>
             </form>
         </div>
     );
